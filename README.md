@@ -6,7 +6,7 @@ I'm building it in public for my own plugin business, [WPMelon](https://wpmelon.
 
 ## Status
 
-**Login works, nothing else yet.** Admins and customers can log in and out; their areas are empty placeholders. I'm running a spike until Sun 20 Dec 2026 to decide whether Laravel Rust can carry the portal (see [`docs/decisions/0002-laravel-rust.md`](docs/decisions/0002-laravel-rust.md)). What works and what breaks goes in [`docs/spike-log.md`](docs/spike-log.md).
+**Login and licensing data, no portal pages yet.** Admins and customers can log in; customers, products and license keys exist in the database with tests, but there are no screens for them yet. I'm running a spike until Sun 20 Dec 2026 to decide whether Laravel Rust can carry the portal (see [`docs/decisions/0002-laravel-rust.md`](docs/decisions/0002-laravel-rust.md)). What works and what breaks goes in [`docs/spike-log.md`](docs/spike-log.md).
 
 ## What it is meant to cover
 
@@ -39,6 +39,14 @@ laravel dev
 ```
 
 `laravel user:create-admin` asks for a name, an email and a password (you can pass `--name` and `--email`). The password is always asked for, so run it in a terminal. There is no public sign-up: customer accounts will come from purchases later.
+
+To fill your local database with demo data (a customer login `customer@example.com` / `password`, two products and three licenses: one lifetime, one expired, one suspended), run:
+
+```sh
+laravel db:seed
+```
+
+or start over with `laravel migrate:fresh --seed`, which deletes everything in the local database first, including your admin.
 
 Then open http://127.0.0.1:8000/login. Run the checks with:
 

@@ -8,3 +8,4 @@ One row per task an AI agent worked on. Real numbers only, also when the result 
 | 2026-12-09 | 7.3 admin and customer login | Claude Code | 17:22–17:30 wall clock, before CI | Max plan | |
 | 2026-12-09 | 7.4 customer, product and license models | Claude Code | 18:01–18:07 wall clock, before CI | Max plan | |
 | 2026-12-09 | 7.5 admin licenses list and create form | Claude Code | 18:14–18:21 wall clock, before CI | Max plan | |
+| 2026-12-09 | 7.6 plugin license API v1 | Claude Code | 18:36–18:48 wall clock, before CI | Max plan | |

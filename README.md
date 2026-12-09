@@ -6,7 +6,7 @@ I'm building it in public for my own plugin business, [WPMelon](https://wpmelon.
 
 ## Status
 
-**Admins can list and create licenses; nothing else yet.** Login works for admins and customers, and there's an admin page to list licenses and a form to create one. Customers don't see their licenses yet, and there's no plugin API. I'm running a spike until Sun 20 Dec 2026 to decide whether Laravel Rust can carry the portal (see [`docs/decisions/0002-laravel-rust.md`](docs/decisions/0002-laravel-rust.md)). What works and what breaks goes in [`docs/spike-log.md`](docs/spike-log.md).
+**Admins can create licenses and plugins can activate them; nothing else yet.** Login works, admins can list and create licenses, and there's a JSON API for plugins to activate, check and deactivate a license ([`docs/api-v1.md`](docs/api-v1.md)). Customers don't see their licenses yet, and it only runs locally. I'm running a spike until Sun 20 Dec 2026 to decide whether Laravel Rust can carry the portal (see [`docs/decisions/0002-laravel-rust.md`](docs/decisions/0002-laravel-rust.md)). What works and what breaks goes in [`docs/spike-log.md`](docs/spike-log.md).
 
 ## What it is meant to cover
 

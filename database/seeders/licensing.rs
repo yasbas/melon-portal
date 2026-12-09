@@ -6,6 +6,8 @@ use crate::models::{Customer, License, Product, User};
 /// A customer who can log in, two products and three licenses in different states.
 #[seeder]
 pub async fn licensing() -> laravel::Result<()> {
+    super::refuse_in_production()?;
+
     let user = create!(User::factory() {
         name: "Demo Customer",
         email: "customer@example.com",

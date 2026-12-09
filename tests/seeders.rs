@@ -50,3 +50,30 @@ async fn the_default_seeder_runs(app: Application) -> laravel::Result<()> {
 
     Ok(())
 }
+
+// refresh_database refuses to run outside APP_ENV=testing, so this app uses an empty in-memory database instead...
+fn production_app() -> Application {
+    app::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_envs([
+            ("APP_ENV", "production"),
+            ("DB_CONNECTION", "sqlite"),
+            ("DATABASE_URL", "sqlite::memory:"),
+            ("CACHE_STORE", "memory"),
+            ("SESSION_DRIVER", "memory"),
+            ("QUEUE_CONNECTION", "sync"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = production_app)]
+async fn the_demo_seeders_refuse_to_run_in_production(app: Application) {
+    assert!(laravel::config().app.env.is_production());
+
+    for command in ["db:seed --force", "db:seed licensing --force"] {
+        app.command(command)
+            .await
+            .assert_failed()
+            .assert_error_output_contains("refuse to run in production");
+    }
+}

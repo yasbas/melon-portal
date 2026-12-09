@@ -6,7 +6,7 @@ I'm building it in public for my own plugin business, [WPMelon](https://wpmelon.
 
 ## Status
 
-**Nothing to install yet.** This repo has a README, a license and a few notes. The Laravel app starts in the next phase. Follow along below if you want to see it grow.
+**App scaffolded, nothing usable yet.** The repo now holds a fresh Laravel Rust app: a welcome page and the default migrations, no portal features. I'm running a spike until Sun 20 Dec 2026 to decide whether Laravel Rust can carry the portal (see [`docs/decisions/0002-laravel-rust.md`](docs/decisions/0002-laravel-rust.md)). What works and what breaks goes in [`docs/spike-log.md`](docs/spike-log.md).
 
 ## What it is meant to cover
 
@@ -19,7 +19,30 @@ The scope will get more precise as I build. Each bigger choice gets a short note
 
 ## Stack
 
-Laravel, Livewire, MySQL.
+- [Laravel Rust](https://laravel.com/rust/docs) 0.3.0 (beta, pinned to an exact version)
+- Inertia + React + TypeScript + Tailwind
+- SQLite for now. The production database gets decided later.
+
+## Run it locally
+
+You need Rust 1.99 or later, Node.js 22.18+ or 24.11+ (what the frontend tooling asks for) and the `laravel` CLI.
+
+```sh
+git clone https://github.com/yasbas/melon-portal.git
+cd melon-portal
+cp .env.example .env
+npm ci
+laravel key:generate
+laravel migrate
+laravel dev
+```
+
+Then open http://127.0.0.1:8000. Run the checks with:
+
+```sh
+cargo test
+npm run check
+```
 
 ## Built with AI agents
 

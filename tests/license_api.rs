@@ -351,3 +351,39 @@ async fn the_api_needs_no_csrf_token_or_session(app: Application) -> laravel::Re
 
     Ok(())
 }
+
+#[laravel::test]
+async fn an_expired_license_can_still_be_deactivated(app: Application) -> laravel::Result<()> {
+    let product = product().await?;
+    let license = License::factory()
+        .expired()
+        .for_(License::product, &product)
+        .create()
+        .await?;
+    create!(Activation::factory() { license: &license, site_url: "example.com" }).await?;
+
+    app.post("/api/v1/licenses/deactivate")
+        .json(json!({ "license_key": license.key, "site_url": "example.com" }))
+        .await
+        .assert_ok()
+        .assert_json_path("valid", false)
+        .assert_json_path("status", "expired")
+        .assert_json_path("activated", false);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_429_carries_the_rate_limit_header(app: Application) {
+    for _ in 0..60 {
+        app.post("/api/v1/licenses/check")
+            .json(body("MELON-AAAAA-BBBBB-CCCCC-DDDDD", "example.com"))
+            .await;
+    }
+
+    app.post("/api/v1/licenses/check")
+        .json(body("MELON-AAAAA-BBBBB-CCCCC-DDDDD", "example.com"))
+        .await
+        .assert_status(429)
+        .assert_header("x-ratelimit-remaining", "0");
+}

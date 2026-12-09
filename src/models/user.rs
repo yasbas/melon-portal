@@ -1,9 +1,11 @@
 use laravel::auth::{Authenticatable, RememberToken, policy};
 use laravel::hash::PasswordHash;
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::model::{Faker, HasOne, IntoCreate, create, factory, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
+
+use crate::models::Customer;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -27,6 +29,9 @@ pub struct User {
     pub role: Role,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+
+    #[has_one]
+    pub customer: HasOne<Option<Customer>>,
 }
 
 impl User {

@@ -1,7 +1,7 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{account, admin, sessions, welcome};
+use crate::http::handlers::{account, admin, admin_licenses, sessions, welcome};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -14,6 +14,9 @@ pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {
         route.post("/logout", sessions::destroy);
         route.get("/admin", admin::show);
+        route.get("/admin/licenses", admin_licenses::index);
+        route.get("/admin/licenses/create", admin_licenses::create);
+        route.post("/admin/licenses", admin_licenses::store);
         route.get("/account", account::show);
     });
 

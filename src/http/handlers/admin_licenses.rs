@@ -52,11 +52,11 @@ pub async fn index(user: Authenticated<User>) -> laravel::Result<Page> {
         .await?
         .map(|license| LicenseRow {
             id: license.id,
+            status: license.effective_status(),
             expires_on: license.expires_at.map(|expires_at| expires_at.format("%Y-%m-%d")),
             customer: license.customer.name.clone(),
             product: license.product.name.clone(),
             key: license.key,
-            status: license.status,
             site_limit: license.site_limit,
         });
 

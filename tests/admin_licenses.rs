@@ -250,3 +250,19 @@ fn valid_form(customer: &Customer, product: &Product) -> [(&'static str, String)
         ("site_limit", "1".into()),
     ]
 }
+
+#[laravel::test]
+async fn a_license_past_its_expiry_date_is_listed_as_expired(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().admin().create().await?;
+    let license = License::factory().expired().create().await?;
+
+    app.get("/admin/licenses")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .first("licenses.data", |row| {
+            row.equals("id", license.id).equals("status", "expired").etc()
+        });
+
+    Ok(())
+}

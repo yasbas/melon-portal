@@ -6,3 +6,4 @@ One row per task an AI agent worked on. Real numbers only, also when the result 
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | 7.1 scaffold | Claude Code | 8 min (16:17–16:25 wall clock) | Max plan | |
 | 2026-12-09 | 7.3 admin and customer login | Claude Code | 17:22–17:30 wall clock, before CI | Max plan | |
+| 2026-12-09 | 7.4 customer, product and license models | Claude Code | 18:01–18:07 wall clock, before CI | Max plan | |

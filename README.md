@@ -6,7 +6,7 @@ I'm building it in public for my own plugin business, [WPMelon](https://wpmelon.
 
 ## Status
 
-**App scaffolded, nothing usable yet.** The repo now holds a fresh Laravel Rust app: a welcome page and the default migrations, no portal features. I'm running a spike until Sun 20 Dec 2026 to decide whether Laravel Rust can carry the portal (see [`docs/decisions/0002-laravel-rust.md`](docs/decisions/0002-laravel-rust.md)). What works and what breaks goes in [`docs/spike-log.md`](docs/spike-log.md).
+**Login works, nothing else yet.** Admins and customers can log in and out; their areas are empty placeholders. I'm running a spike until Sun 20 Dec 2026 to decide whether Laravel Rust can carry the portal (see [`docs/decisions/0002-laravel-rust.md`](docs/decisions/0002-laravel-rust.md)). What works and what breaks goes in [`docs/spike-log.md`](docs/spike-log.md).
 
 ## What it is meant to cover
 
@@ -34,10 +34,13 @@ cp .env.example .env
 npm ci
 laravel key:generate
 laravel migrate
+laravel user:create-admin
 laravel dev
 ```
 
-Then open http://127.0.0.1:8000. Run the checks with:
+`laravel user:create-admin` asks for a name, an email and a password (you can pass `--name` and `--email`). The password is always asked for, so run it in a terminal. There is no public sign-up: customer accounts will come from purchases later.
+
+Then open http://127.0.0.1:8000/login. Run the checks with:
 
 ```sh
 cargo test

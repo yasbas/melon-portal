@@ -4,4 +4,4 @@ One row per task an AI agent worked on. Real numbers only, also when the result 
 
 | Date | Task | Agent / model | Time | Cost | What I had to fix |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+| 2026-12-09 | 7.1 scaffold | Claude Code | 8 min (16:17–16:25 wall clock) | Max plan | |

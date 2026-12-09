@@ -66,7 +66,10 @@ Other responses:
 
 Activation runs in a database transaction that first writes to the license row (`UPDATE licenses SET id = id WHERE id = ?`). On PostgreSQL and MySQL that holds the row lock until the transaction ends; on SQLite it takes the database's single write lock. Concurrent activations of the same license therefore run one after another, each counting the existing activations before inserting. `unique(license_id, site_url)` stops the same site being stored twice.
 
-What has been checked so far, on SQLite only: 10 rounds of 30 simultaneous activations (30 different sites) against a license with `site_limit` 1, using the release build. Every round gave exactly one `200`, 29 `409`s and one stored activation. The same test with the lock removed also gave one success per round, so on SQLite this test can't show that the lock is needed. It still has to be repeated on PostgreSQL or MySQL (spike step 7.7).
+How it was checked (spike 7.7, `scripts/site-limit-race.sh`): 10 rounds of 30 simultaneous activations for 30 different sites, against a license with `site_limit` 1, through the real HTTP API.
+
+- With the lock, every round on SQLite, MySQL 8.4 and Postgres 17 allowed exactly one activation; the other 29 got `409`. CI runs this on all three databases.
+- With the lock removed, MySQL let 4–10 activations through per round and Postgres 3–10, so the test catches a missing lock. SQLite allowed one either way, because it only ever runs one write at a time.
 
 ## Real run (9 Dec 2026)
 

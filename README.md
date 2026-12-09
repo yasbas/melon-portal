@@ -6,7 +6,7 @@ I'm building it in public for my own plugin business, [WPMelon](https://wpmelon.
 
 ## Status
 
-**Admins can create licenses and plugins can activate them; nothing else yet.** Login works, admins can list and create licenses, and there's a JSON API for plugins to activate, check and deactivate a license ([`docs/api-v1.md`](docs/api-v1.md)). Customers don't see their licenses yet, and it only runs locally. I'm running a spike until Sun 20 Dec 2026 to decide whether Laravel Rust can carry the portal (see [`docs/decisions/0002-laravel-rust.md`](docs/decisions/0002-laravel-rust.md)). What works and what breaks goes in [`docs/spike-log.md`](docs/spike-log.md).
+**Admins can create licenses and plugins can activate them; nothing else yet.** Login works, admins can list and create licenses, and there's a JSON API for plugins to activate, check and deactivate a license ([`docs/api-v1.md`](docs/api-v1.md)). The tests pass on SQLite, MySQL and Postgres. Customers don't see their licenses yet, and it only runs locally. I'm running a spike until Sun 20 Dec 2026 to decide whether Laravel Rust can carry the portal (see [`docs/decisions/0002-laravel-rust.md`](docs/decisions/0002-laravel-rust.md)). What works and what breaks goes in [`docs/spike-log.md`](docs/spike-log.md).
 
 ## What it is meant to cover
 
@@ -21,7 +21,7 @@ The scope will get more precise as I build. Each bigger choice gets a short note
 
 - [Laravel Rust](https://laravel.com/rust/docs) 0.3.0 (beta, pinned to an exact version)
 - Inertia + React + TypeScript + Tailwind
-- SQLite for now. The production database gets decided later.
+- SQLite for local development. CI runs every test on SQLite, MySQL 8.4 and Postgres 17. The production database isn't decided yet; the spike log has a recommendation.
 
 ## Run it locally
 

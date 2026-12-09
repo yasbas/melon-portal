@@ -13,16 +13,14 @@ concurrency:
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-    rust:
-        name: Rust
+    lint:
+        name: Rust lint
         runs-on: ubuntu-latest
         env:
             CARGO_TERM_COLOR: always
             CARGO_INCREMENTAL: 0
             # Override .cargo/config.toml's shared local build-dir for rust-cache...
             CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
-            DB_CONNECTION: sqlite
-            DATABASE_URL: sqlite://storage/app/database.sqlite?mode=rwc
         steps:
             - uses: actions/checkout@v7
 
@@ -35,13 +33,97 @@ jobs:
 
             - uses: Swatinem/rust-cache@v2
               with:
+                  key: lint
                   cache-on-failure: true
 
             - name: Lint
               run: cargo clippy --all-targets -- -D warnings
 
+    rust:
+        name: Rust tests (${{ matrix.db }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - db: sqlite
+                      database_url: sqlite://storage/app/database.sqlite?mode=rwc
+                      mysql_image: ''
+                      postgres_image: ''
+                    - db: mysql
+                      database_url: mysql://root:password@127.0.0.1:3306/laravel
+                      mysql_image: mysql:8.4
+                      postgres_image: ''
+                    - db: postgres
+                      database_url: postgres://postgres:password@127.0.0.1:5432/laravel
+                      mysql_image: ''
+                      postgres_image: postgres:17-alpine
+        # A service with an empty image is skipped, so each entry starts only the database it needs...
+        services:
+            mysql:
+                image: ${{ matrix.mysql_image }}
+                env:
+                    MYSQL_ROOT_PASSWORD: password
+                    MYSQL_DATABASE: laravel
+                ports:
+                    - 3306:3306
+                options: >-
+                    --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -ppassword"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 20
+            postgres:
+                image: ${{ matrix.postgres_image }}
+                env:
+                    POSTGRES_PASSWORD: password
+                    POSTGRES_DB: laravel
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 20
+        env:
+            CARGO_TERM_COLOR: always
+            CARGO_INCREMENTAL: 0
+            # Override .cargo/config.toml's shared local build-dir for rust-cache...
+            CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+            DB_CONNECTION: ${{ matrix.db }}
+            DATABASE_URL: ${{ matrix.database_url }}
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  key: ${{ matrix.db }}
+                  cache-on-failure: true
+
             - name: Test
               run: cargo test
+
+            # The race test needs separate database connections, which the shared test connection can't give,
+            # so it runs the app for real and fires simultaneous activations at a license with one free slot...
+            - name: Site limit race test
+              env:
+                  CACHE_STORE: memory
+                  LICENSE_API_RATE_LIMIT: '100000000'
+              run: |
+                  cargo build
+                  cp .env.example .env
+                  ./target/debug/app key:generate
+                  ./target/debug/app migrate --force
+                  ./target/debug/app db:seed --force
+                  ./target/debug/app > storage/logs/race-server.log 2>&1 &
+                  for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:8000/up && break; sleep 1; done
+                  case "$DB_CONNECTION" in
+                      sqlite) key=$(sqlite3 storage/app/database.sqlite "select key from licenses where expires_at is null order by id limit 1") ;;
+                      mysql) key=$(mysql -h 127.0.0.1 -uroot -ppassword laravel -Nse 'select `key` from licenses where expires_at is null order by id limit 1') ;;
+                      postgres) key=$(PGPASSWORD=password psql -h 127.0.0.1 -U postgres -d laravel -tAc "select key from licenses where expires_at is null order by id limit 1") ;;
+                  esac
+                  scripts/site-limit-race.sh http://127.0.0.1:8000 "$key" demo-plugin 10 30
 
     frontend:
         name: Frontend

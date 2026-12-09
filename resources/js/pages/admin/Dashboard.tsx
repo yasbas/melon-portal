@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 
 import { LogoutButton } from '../../components/LogoutButton';
 
@@ -17,7 +17,11 @@ export default function Dashboard({ userName }: Props) {
                     <LogoutButton />
                 </header>
 
-                <p>Logged in as {userName}. Nothing here yet.</p>
+                <p className="mb-4">Logged in as {userName}.</p>
+
+                <Link href="/admin/licenses" className="font-medium underline underline-offset-4">
+                    Licenses
+                </Link>
             </div>
         </>
     );

@@ -47,6 +47,10 @@ impl AdminPolicy {
     pub fn view_dashboard(user: &User) -> bool {
         user.is_admin()
     }
+
+    pub fn manage_licenses(user: &User) -> bool {
+        user.is_admin()
+    }
 }
 
 #[factory(User)]

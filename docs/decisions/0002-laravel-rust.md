@@ -25,3 +25,16 @@ If any of these fail, I switch to PHP Laravel. Progress and problems go in [`../
 ## What I gave up
 
 PHP Laravel is stable and has a huge ecosystem. With the beta I accept breaking changes before 1.0, fewer packages and answers online, and a Rust compile step in every change. If the spike fails, the time spent on it is gone.
+
+## Update 2026-12-09
+
+All five criteria passed on 9 Dec, in about 22 minutes of agent time. That says the criteria were too easy, not that the question is settled. Each step so far was close to an example in the framework docs.
+
+So for 20 Dec I'm adding harder criteria:
+
+- An admin can create a license through a form with validation.
+- A plugin can activate and validate a license through a JSON API, with site limits enforced.
+- The test suite passes on MySQL or Postgres, not only SQLite.
+- I've read the code from steps 7.3 to 7.5 and would be willing to maintain it.
+
+The go/no-go date stays Sun 20 Dec. The fallback is still PHP Laravel.

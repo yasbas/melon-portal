@@ -69,3 +69,22 @@ async fn a_license_with_the_expired_status_is_not_valid(_app: Application) -> la
 
     Ok(())
 }
+
+#[laravel::test]
+async fn the_effective_status_is_expired_once_the_expiry_date_passes(app: Application) -> laravel::Result<()> {
+    let active = License::factory().create().await?;
+    let past_date = License::factory().expired().create().await?;
+    let suspended_past_date = License::factory().expired().suspended().create().await?;
+    let suspended = License::factory().lifetime().suspended().create().await?;
+
+    assert_eq!(active.effective_status(), LicenseStatus::Active);
+    assert_eq!(past_date.status, LicenseStatus::Active);
+    assert_eq!(past_date.effective_status(), LicenseStatus::Expired);
+    assert_eq!(suspended_past_date.effective_status(), LicenseStatus::Expired);
+    assert_eq!(suspended.effective_status(), LicenseStatus::Suspended);
+
+    app.travel(366.days());
+    assert_eq!(active.effective_status(), LicenseStatus::Expired);
+
+    Ok(())
+}

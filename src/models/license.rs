@@ -1,10 +1,10 @@
-use laravel::model::{BelongsTo, Draft, Faker, Hooks, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, Draft, Faker, HasMany, Hooks, IntoCreate, create, factory, model};
 use laravel::prelude::*;
 use laravel::str;
 use laravel::time::{Timestamp, ToSpan};
 use serde::{Deserialize, Serialize};
 
-use crate::models::{Customer, Product};
+use crate::models::{Activation, Customer, Product};
 
 const KEY_PREFIX: &str = "MELON";
 const KEY_GROUPS: usize = 4;
@@ -42,11 +42,22 @@ pub struct License {
     pub customer: BelongsTo<Customer>,
     #[belongs_to]
     pub product: BelongsTo<Product>,
+    #[has_many]
+    pub activations: HasMany<Activation>,
 }
 
 impl License {
+    /// The stored status, except that a license past its expiry date counts as expired.
+    pub fn effective_status(&self) -> LicenseStatus {
+        if self.expires_at.is_some_and(|expires_at| expires_at.is_past()) {
+            LicenseStatus::Expired
+        } else {
+            self.status
+        }
+    }
+
     pub fn is_valid(&self) -> bool {
-        self.status == LicenseStatus::Active && self.expires_at.is_none_or(|expires_at| expires_at.is_future())
+        self.effective_status() == LicenseStatus::Active
     }
 
     pub fn generate_key() -> String {

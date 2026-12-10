@@ -2,7 +2,7 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 use serde_json::json;
 
-use crate::actions::licensing::{self, Outcome, Refusal};
+use crate::actions::{self as licensing, Outcome, Refusal};
 use crate::models::Activation;
 
 #[laravel::input]

@@ -1,6 +1,9 @@
-use app::models::{Activation, Customer, License, Product};
+mod support;
+
 use laravel::model::create;
 use laravel::testing::prelude::*;
+use melon_core::models::{Customer, Product};
+use melon_licensing::models::{Activation, License};
 
 async fn license_for(product: &Product) -> laravel::Result<License> {
     License::factory().for_(License::product, product).create().await
@@ -14,7 +17,7 @@ fn body(key: &str, site_url: &str) -> serde_json::Value {
     json!({ "license_key": key, "product_slug": "demo-plugin", "site_url": site_url })
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_site_can_be_activated(app: Application) -> laravel::Result<()> {
     let product = product().await?;
     let license = create!(License::factory() { product: &product, site_limit: 2 }).await?;
@@ -41,7 +44,7 @@ async fn a_site_can_be_activated(app: Application) -> laravel::Result<()> {
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn the_key_is_matched_without_regard_to_case(app: Application) -> laravel::Result<()> {
     let product = product().await?;
     let license = license_for(&product).await?;
@@ -54,7 +57,7 @@ async fn the_key_is_matched_without_regard_to_case(app: Application) -> laravel:
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn activating_the_same_site_again_does_not_use_another_slot(app: Application) -> laravel::Result<()> {
     let product = product().await?;
     let license = license_for(&product).await?;
@@ -72,7 +75,7 @@ async fn activating_the_same_site_again_does_not_use_another_slot(app: Applicati
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_lifetime_license_reports_no_expiry(app: Application) -> laravel::Result<()> {
     let product = product().await?;
     let license = License::factory()
@@ -90,7 +93,7 @@ async fn a_lifetime_license_reports_no_expiry(app: Application) -> laravel::Resu
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn activation_stops_at_the_site_limit(app: Application) -> laravel::Result<()> {
     let product = product().await?;
     let license = license_for(&product).await?;
@@ -115,7 +118,7 @@ async fn activation_stops_at_the_site_limit(app: Application) -> laravel::Result
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn two_simultaneous_activations_cannot_both_take_the_last_slot(app: Application) -> laravel::Result<()> {
     let product = product().await?;
     let license = license_for(&product).await?;
@@ -136,7 +139,7 @@ async fn two_simultaneous_activations_cannot_both_take_the_last_slot(app: Applic
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn an_unknown_key_is_refused(app: Application) -> laravel::Result<()> {
     product().await?;
 
@@ -155,7 +158,7 @@ async fn an_unknown_key_is_refused(app: Application) -> laravel::Result<()> {
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_key_for_another_product_is_refused(app: Application) -> laravel::Result<()> {
     product().await?;
     let other = create!(Product::factory() { slug: "other-plugin" }).await?;
@@ -172,7 +175,7 @@ async fn a_key_for_another_product_is_refused(app: Application) -> laravel::Resu
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn expired_suspended_and_revoked_licenses_are_refused(app: Application) -> laravel::Result<()> {
     let product = product().await?;
     let expired = License::factory()
@@ -207,7 +210,7 @@ async fn expired_suspended_and_revoked_licenses_are_refused(app: Application) ->
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_check_updates_the_last_checked_time(app: Application) -> laravel::Result<()> {
     let product = product().await?;
     let license = license_for(&product).await?;
@@ -228,7 +231,7 @@ async fn a_check_updates_the_last_checked_time(app: Application) -> laravel::Res
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn checking_a_site_that_is_not_activated_is_refused(app: Application) -> laravel::Result<()> {
     let product = product().await?;
     let license = license_for(&product).await?;
@@ -242,7 +245,7 @@ async fn checking_a_site_that_is_not_activated_is_refused(app: Application) -> l
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_site_can_be_deactivated_to_free_its_slot(app: Application) -> laravel::Result<()> {
     let product = product().await?;
     let license = license_for(&product).await?;
@@ -269,7 +272,7 @@ async fn a_site_can_be_deactivated_to_free_its_slot(app: Application) -> laravel
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn missing_or_malformed_input_is_a_422(app: Application) {
     app.post("/api/v1/licenses/activate")
         .json(json!({}))
@@ -290,7 +293,7 @@ async fn missing_or_malformed_input_is_a_422(app: Application) {
         .assert_invalid(&["license_key"]);
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn responses_never_include_customer_details(app: Application) -> laravel::Result<()> {
     let product = product().await?;
     let customer = create!(Customer::factory() { name: "Secret Name", email: "secret@example.com" }).await?;
@@ -309,7 +312,7 @@ async fn responses_never_include_customer_details(app: Application) -> laravel::
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn the_api_is_rate_limited_per_ip(app: Application) {
     for _ in 0..60 {
         app.post("/api/v1/licenses/check")
@@ -337,7 +340,7 @@ async fn the_api_is_rate_limited_per_ip(app: Application) {
         .assert_status(404);
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn the_api_needs_no_csrf_token_or_session(app: Application) -> laravel::Result<()> {
     let product = product().await?;
     let license = license_for(&product).await?;
@@ -352,7 +355,7 @@ async fn the_api_needs_no_csrf_token_or_session(app: Application) -> laravel::Re
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn an_expired_license_can_still_be_deactivated(app: Application) -> laravel::Result<()> {
     let product = product().await?;
     let license = License::factory()
@@ -373,7 +376,7 @@ async fn an_expired_license_can_still_be_deactivated(app: Application) -> larave
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_429_carries_the_rate_limit_header(app: Application) {
     for _ in 0..60 {
         app.post("/api/v1/licenses/check")

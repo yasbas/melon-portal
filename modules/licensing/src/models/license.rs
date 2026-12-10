@@ -4,7 +4,9 @@ use laravel::str;
 use laravel::time::{Timestamp, ToSpan};
 use serde::{Deserialize, Serialize};
 
-use crate::models::{Activation, Customer, Product};
+use melon_core::models::{Customer, Product};
+
+use crate::models::Activation;
 
 const KEY_PREFIX: &str = "MELON";
 const KEY_GROUPS: usize = 4;
@@ -99,6 +101,24 @@ impl Hooks for License {
         }
 
         Ok(())
+    }
+}
+
+/// The core models can't know about licenses, so this module adds the queries to them.
+/// Unlike a real relationship it can't be eager-loaded with `.with(..)`.
+pub trait HasLicenses {
+    fn licenses(&self) -> laravel::db::Builder<License>;
+}
+
+impl HasLicenses for Customer {
+    fn licenses(&self) -> laravel::db::Builder<License> {
+        License::query().filter(License::customer_id.eq(self.id))
+    }
+}
+
+impl HasLicenses for Product {
+    fn licenses(&self) -> laravel::db::Builder<License> {
+        License::query().filter(License::product_id.eq(self.id))
     }
 }
 

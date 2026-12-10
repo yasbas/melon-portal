@@ -1,8 +1,10 @@
-use app::models::{License, LicenseStatus};
+mod support;
+
 use laravel::model::update;
 use laravel::testing::prelude::*;
+use melon_licensing::models::{License, LicenseStatus};
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn an_active_license_that_has_not_expired_is_valid(_app: Application) -> laravel::Result<()> {
     let license = License::factory().create().await?;
 
@@ -13,7 +15,7 @@ async fn an_active_license_that_has_not_expired_is_valid(_app: Application) -> l
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn an_active_lifetime_license_is_valid(_app: Application) -> laravel::Result<()> {
     let license = License::factory().lifetime().create().await?;
 
@@ -23,7 +25,7 @@ async fn an_active_lifetime_license_is_valid(_app: Application) -> laravel::Resu
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_license_past_its_expiry_date_is_not_valid(_app: Application) -> laravel::Result<()> {
     let license = License::factory().expired().create().await?;
 
@@ -33,7 +35,7 @@ async fn a_license_past_its_expiry_date_is_not_valid(_app: Application) -> larav
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_license_becomes_invalid_once_its_expiry_date_passes(app: Application) -> laravel::Result<()> {
     let license = License::factory().create().await?;
 
@@ -44,7 +46,7 @@ async fn a_license_becomes_invalid_once_its_expiry_date_passes(app: Application)
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn suspended_and_revoked_licenses_are_not_valid(_app: Application) -> laravel::Result<()> {
     let suspended = License::factory().lifetime().suspended().create().await?;
     let revoked = License::factory().lifetime().revoked().create().await?;
@@ -55,7 +57,7 @@ async fn suspended_and_revoked_licenses_are_not_valid(_app: Application) -> lara
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_license_with_the_expired_status_is_not_valid(_app: Application) -> laravel::Result<()> {
     let mut license = License::factory().lifetime().create().await?;
 
@@ -70,7 +72,7 @@ async fn a_license_with_the_expired_status_is_not_valid(_app: Application) -> la
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn the_effective_status_is_expired_once_the_expiry_date_passes(app: Application) -> laravel::Result<()> {
     let active = License::factory().create().await?;
     let past_date = License::factory().expired().create().await?;

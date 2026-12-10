@@ -1,12 +1,15 @@
 use laravel::db::seeder;
 use laravel::model::create;
 
-use crate::models::{Customer, License, Product, User};
+use melon_core::models::{Customer, Product, User};
+use melon_core::seeding::refuse_in_production;
+
+use crate::models::License;
 
 /// A customer who can log in, two products and three licenses in different states.
 #[seeder]
 pub async fn licensing() -> laravel::Result<()> {
-    super::refuse_in_production()?;
+    refuse_in_production()?;
 
     let user = create!(User::factory() {
         name: "Demo Customer",

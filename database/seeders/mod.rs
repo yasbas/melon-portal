@@ -1,11 +1,9 @@
-mod licensing;
-
 use laravel::db::seeder;
 use laravel::model::create;
 
-use crate::models::User;
+use melon_core::seeding::refuse_in_production;
 
-pub use licensing::licensing;
+use crate::models::User;
 
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
@@ -17,18 +15,8 @@ pub async fn database() -> laravel::Result<()> {
     })
     .await?;
 
-    licensing().await?;
-
-    Ok(())
-}
-
-// The seeders create demo logins with known passwords...
-fn refuse_in_production() -> laravel::Result<()> {
-    if laravel::config().app.env.is_production() {
-        return Err(laravel::Error::msg(
-            "The demo seeders create logins with known passwords and refuse to run in production.",
-        ));
-    }
+    #[cfg(feature = "licensing")]
+    melon_licensing::seeder::licensing().await?;
 
     Ok(())
 }

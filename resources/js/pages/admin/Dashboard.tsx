@@ -2,11 +2,18 @@ import { Head, Link } from '@inertiajs/react';
 
 import { LogoutButton } from '../../components/LogoutButton';
 
-interface Props {
-    userName: string;
+interface MenuItem {
+    label: string;
+    href: string;
 }
 
-export default function Dashboard({ userName }: Props) {
+interface Props {
+    userName: string;
+    // Links that the enabled modules add to the admin menu.
+    menu: MenuItem[];
+}
+
+export default function Dashboard({ userName, menu }: Props) {
     return (
         <>
             <Head title="Admin" />
@@ -19,9 +26,17 @@ export default function Dashboard({ userName }: Props) {
 
                 <p className="mb-4">Logged in as {userName}.</p>
 
-                <Link href="/admin/licenses" className="font-medium underline underline-offset-4">
-                    Licenses
-                </Link>
+                {menu.length === 0 ? (
+                    <p className="text-sm text-[#706f6c]">No modules are enabled.</p>
+                ) : (
+                    <nav className="flex flex-col gap-2">
+                        {menu.map((item) => (
+                            <Link key={item.href} href={item.href} className="font-medium underline underline-offset-4">
+                                {item.label}
+                            </Link>
+                        ))}
+                    </nav>
+                )}
             </div>
         </>
     );

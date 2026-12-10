@@ -7,7 +7,12 @@
         <link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600|instrument-serif:400,400i">
 
         {{ vite_react_refresh() }}
-        {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }}
+        {# A module's pages live in its own directory; their names start with the module's name. #}
+        {% set found = namespace(file="resources/js/pages/" ~ page.component ~ ".tsx") %}
+        {% for module, pages in module_pages|items %}
+            {% if page.component is startingwith(module ~ "/") %}{% set found.file = pages ~ "/" ~ page.component ~ ".tsx" %}{% endif %}
+        {% endfor %}
+        {{ vite("resources/js/app.tsx", found.file) }}
         {{ inertia_head }}
     </head>
     <body class="antialiased">

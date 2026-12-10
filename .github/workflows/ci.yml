@@ -29,7 +29,7 @@ jobs:
                   components: rustfmt, clippy
 
             - name: Check formatting
-              run: cargo fmt --check
+              run: cargo fmt --all --check
 
             - uses: Swatinem/rust-cache@v2
               with:
@@ -37,7 +37,9 @@ jobs:
                   cache-on-failure: true
 
             - name: Lint
-              run: cargo clippy --all-targets -- -D warnings
+              run: |
+                  cargo clippy --workspace --all-targets -- -D warnings
+                  cargo clippy -p app --no-default-features --all-targets -- -D warnings
 
     rust:
         name: Rust tests (${{ matrix.db }})
@@ -102,7 +104,7 @@ jobs:
                   cache-on-failure: true
 
             - name: Test
-              run: cargo test
+              run: cargo test --workspace
 
             # The race test needs separate database connections, which the shared test connection can't give,
             # so it runs the app for real and fires simultaneous activations at a license with one free slot...
@@ -124,6 +126,30 @@ jobs:
                       postgres) key=$(PGPASSWORD=password psql -h 127.0.0.1 -U postgres -d laravel -tAc "select key from licenses where expires_at is null order by id limit 1") ;;
                   esac
                   scripts/site-limit-race.sh http://127.0.0.1:8000 "$key" demo-plugin 10 30
+
+    licensing-off:
+        name: Rust tests (licensing module off)
+        runs-on: ubuntu-latest
+        env:
+            CARGO_TERM_COLOR: always
+            CARGO_INCREMENTAL: 0
+            # Override .cargo/config.toml's shared local build-dir for rust-cache...
+            CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+            DB_CONNECTION: sqlite
+            DATABASE_URL: sqlite://storage/app/database.sqlite?mode=rwc
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  key: licensing-off
+                  cache-on-failure: true
+
+            # The app must build, run and pass its own tests without the module compiled in...
+            - name: Test without the licensing module
+              run: cargo test -p app --no-default-features
 
     frontend:
         name: Frontend

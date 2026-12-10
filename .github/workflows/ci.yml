@@ -151,6 +151,57 @@ jobs:
             - name: Test without the licensing module
               run: cargo test -p app --no-default-features
 
+    docker:
+        name: Docker image (1 GB, 1 CPU)
+        runs-on: ubuntu-latest
+        services:
+            postgres:
+                image: postgres:17-alpine
+                env:
+                    POSTGRES_PASSWORD: password
+                    POSTGRES_DB: laravel
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 20
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Runner
+              run: |
+                  {
+                      echo "### Runner"
+                      echo
+                      echo "- $(nproc) CPUs: $(lscpu | sed -n 's/^Model name: *//p')"
+                      echo "- $(free -h | awk '/^Mem:/ {print $2}') memory"
+                      echo "- $(. /etc/os-release && echo "$PRETTY_NAME"), $(uname -m), Docker $(docker version --format '{{.Server.Version}}')"
+                      echo
+                  } | tee -a "$GITHUB_STEP_SUMMARY"
+
+            # Built from scratch on every run: no registry, no cache, nothing pushed...
+            - name: Build the image
+              run: |
+                  started=$(date +%s)
+                  docker build -t melon-portal:ci .
+                  echo "Cold image build: $(( $(date +%s) - started )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+                  echo | tee -a "$GITHUB_STEP_SUMMARY"
+
+            - name: Install ApacheBench
+              run: sudo apt-get update -qq && sudo apt-get install -y -qq apache2-utils
+
+            - name: Measure with SQLite
+              env:
+                  DOCKER_RUN_ARGS: --network host
+              run: scripts/docker-measure.sh melon-portal:ci sqlite
+
+            - name: Measure with Postgres
+              env:
+                  DOCKER_RUN_ARGS: --network host
+              run: scripts/docker-measure.sh melon-portal:ci postgres postgres://postgres:password@127.0.0.1:5432/laravel
+
     frontend:
         name: Frontend
         runs-on: ubuntu-latest

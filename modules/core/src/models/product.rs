@@ -1,7 +1,5 @@
-use laravel::model::{Faker, HasMany, IntoCreate, create, factory, model};
+use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
-
-use crate::models::License;
 
 #[model]
 pub struct Product {
@@ -11,9 +9,6 @@ pub struct Product {
     pub current_version: String,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
-
-    #[has_many]
-    pub licenses: HasMany<License>,
 }
 
 #[factory(Product)]

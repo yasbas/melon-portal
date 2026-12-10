@@ -1,7 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 
-import { LogoutButton } from '../../../components/LogoutButton';
-import { Pagination, type PaginationLink } from '../../../components/Pagination';
+import { LogoutButton } from '@/components/LogoutButton';
+import { Pagination, type PaginationLink } from '@/components/Pagination';
 
 interface LicenseRow {
     id: number;

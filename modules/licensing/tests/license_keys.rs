@@ -1,6 +1,8 @@
-use app::models::License;
+mod support;
+
 use laravel::model::create;
 use laravel::testing::prelude::*;
+use melon_licensing::models::License;
 
 const ALPHABET: &str = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
@@ -36,7 +38,7 @@ fn generated_keys_never_contain_look_alike_characters() {
     }
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_key_is_generated_when_a_license_is_created_without_one(_app: Application) -> laravel::Result<()> {
     let license = License::factory().create().await?;
 
@@ -48,7 +50,7 @@ async fn a_key_is_generated_when_a_license_is_created_without_one(_app: Applicat
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_given_key_is_kept(_app: Application) -> laravel::Result<()> {
     let license = create!(License::factory() { key: "MELON-AAAAA-BBBBB-CCCCC-DDDDD" }).await?;
 
@@ -57,7 +59,7 @@ async fn a_given_key_is_kept(_app: Application) -> laravel::Result<()> {
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn each_license_gets_its_own_key(_app: Application) -> laravel::Result<()> {
     let licenses = License::factory().count(20).create().await?;
 
@@ -70,7 +72,7 @@ async fn each_license_gets_its_own_key(_app: Application) -> laravel::Result<()>
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn the_database_rejects_a_duplicate_key(app: Application) -> laravel::Result<()> {
     let license = License::factory().create().await?;
 

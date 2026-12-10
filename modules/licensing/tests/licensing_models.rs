@@ -1,8 +1,11 @@
-use app::models::{Customer, License, Product, User};
+mod support;
+
 use laravel::model::create;
 use laravel::testing::prelude::*;
+use melon_core::models::{Customer, Product, User};
+use melon_licensing::models::{HasLicenses, License};
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_customer_has_many_licenses(_app: Application) -> laravel::Result<()> {
     let customer = Customer::factory().create().await?;
     License::factory()
@@ -12,23 +15,15 @@ async fn a_customer_has_many_licenses(_app: Application) -> laravel::Result<()> 
         .await?;
     License::factory().create().await?;
 
-    let customer = Customer::query()
-        .with(Customer::licenses)
-        .find_or_fail(customer.id)
-        .await?;
+    let licenses = customer.licenses().get().await?;
 
-    assert_eq!(customer.licenses.len(), 2);
-    assert!(
-        customer
-            .licenses
-            .iter()
-            .all(|license| license.customer_id == customer.id)
-    );
+    assert_eq!(licenses.len(), 2);
+    assert!(licenses.iter().all(|license| license.customer_id == customer.id));
 
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_license_belongs_to_a_customer_and_a_product(_app: Application) -> laravel::Result<()> {
     let customer = Customer::factory().create().await?;
     let product = Product::factory().create().await?;
@@ -49,7 +44,7 @@ async fn a_license_belongs_to_a_customer_and_a_product(_app: Application) -> lar
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_product_has_many_licenses(_app: Application) -> laravel::Result<()> {
     let product = Product::factory().create().await?;
     License::factory()
@@ -63,7 +58,7 @@ async fn a_product_has_many_licenses(_app: Application) -> laravel::Result<()> {
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_customer_may_be_linked_to_a_login(_app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let linked = create!(Customer::factory() { user: &user }).await?;
@@ -87,7 +82,7 @@ async fn a_customer_may_be_linked_to_a_login(_app: Application) -> laravel::Resu
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_login_can_belong_to_only_one_customer(_app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     create!(Customer::factory() { user: &user }).await?;
@@ -99,7 +94,7 @@ async fn a_login_can_belong_to_only_one_customer(_app: Application) -> laravel::
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_customer_with_licenses_cannot_be_deleted(app: Application) -> laravel::Result<()> {
     let license = License::factory().create().await?;
     let customer = Customer::find_or_fail(license.customer_id).await?;

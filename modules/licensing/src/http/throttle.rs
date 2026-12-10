@@ -3,7 +3,7 @@ use laravel::http::middleware::Throttle;
 use laravel::http::{Next, middleware};
 use laravel::prelude::*;
 
-use crate::config::license_api::LicenseApi;
+use crate::config::LicenseApi;
 
 /// Limits each IP address so license keys can't be guessed by brute force.
 #[middleware]

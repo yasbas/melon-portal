@@ -9,20 +9,35 @@ publish = false
 [lib]
 name = "app"
 
+[features]
+default = ["licensing"]
+# Compiles the Licensing module into the app and registers it.
+licensing = ["dep:melon-licensing"]
+
 [dependencies]
-laravel-rust = { version = "=0.3.0", features = [
+laravel-rust = { workspace = true, features = [
+    "inertia",
+    "minijinja",
     "database-mysql",
     "database-postgres",
     "database-sqlite",
     "redis",
     "sqs",
 ] }
+melon-core = { path = "modules/core" }
+melon-licensing = { path = "modules/licensing", optional = true }
 mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 tokio = { version = "1", features = ["fs", "io-util", "macros"] }
 tracing = "0.1"
+
+[workspace]
+members = [".", "modules/*"]
+
+[workspace.dependencies]
+laravel-rust = { version = "=0.3.0", default-features = false }
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]

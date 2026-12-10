@@ -1,11 +1,2 @@
-mod activation;
-mod customer;
-mod license;
-mod product;
-mod user;
-
-pub use activation::{Activation, ActivationFactory};
-pub use customer::{Customer, CustomerFactory};
-pub use license::{License, LicenseFactory, LicenseStatus};
-pub use product::{Product, ProductFactory};
-pub use user::{AdminPolicy, Role, User, UserFactory};
+// The shared models live in the core crate so modules can use them too...
+pub use melon_core::models::*;

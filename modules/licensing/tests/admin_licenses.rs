@@ -1,10 +1,13 @@
-use app::models::{Customer, License, LicenseStatus, Product, User};
-use app::seeders;
-use laravel::testing::prelude::*;
+mod support;
 
-#[laravel::test]
+use laravel::testing::prelude::*;
+use melon_core::models::{Customer, Product, User};
+use melon_licensing::models::{License, LicenseStatus};
+use melon_licensing::seeder;
+
+#[laravel::test(app = support::create)]
 async fn admins_see_the_licenses_newest_first(app: Application) -> laravel::Result<()> {
-    app.seed(seeders::licensing).await;
+    app.seed(seeder::licensing).await;
     let admin = User::factory().admin().create().await?;
     let newest = License::query()
         .order_by(License::id.desc())
@@ -17,7 +20,7 @@ async fn admins_see_the_licenses_newest_first(app: Application) -> laravel::Resu
         .await
         .assert_ok()
         .assert_inertia()
-        .component("admin/licenses/Index")
+        .component("licensing/admin/licenses/Index")
         .has_count("licenses.data", 3)
         .equals("licenses.total", 3)
         .first("licenses.data", |row| {
@@ -45,7 +48,7 @@ async fn admins_see_the_licenses_newest_first(app: Application) -> laravel::Resu
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn the_list_is_paginated(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
     License::factory().count(30).create().await?;
@@ -60,7 +63,7 @@ async fn the_list_is_paginated(app: Application) -> laravel::Result<()> {
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn the_form_lists_customers_and_products(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
     let customer = Customer::factory().create().await?;
@@ -71,7 +74,7 @@ async fn the_form_lists_customers_and_products(app: Application) -> laravel::Res
         .await
         .assert_ok()
         .assert_inertia()
-        .component("admin/licenses/Create")
+        .component("licensing/admin/licenses/Create")
         .contains(
             "customers",
             json!({ "id": customer.id, "label": format!("{} <{}>", customer.name, customer.email) }),
@@ -81,13 +84,14 @@ async fn the_form_lists_customers_and_products(app: Application) -> laravel::Res
     Ok(())
 }
 
-#[laravel::test]
-async fn guests_are_sent_to_log_in(app: Application) {
-    app.get("/admin/licenses").await.assert_redirect_to("/login");
-    app.get("/admin/licenses/create").await.assert_redirect_to("/login");
+// The redirect to /login is checked in the app's tests: only the app can mark its login page...
+#[laravel::test(app = support::create)]
+async fn guests_are_refused(app: Application) {
+    app.get("/admin/licenses").await.assert_unauthorized();
+    app.get("/admin/licenses/create").await.assert_unauthorized();
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn customers_get_a_403(app: Application) -> laravel::Result<()> {
     let customer = User::factory().create().await?;
     let owner = Customer::factory().create().await?;
@@ -110,7 +114,7 @@ async fn customers_get_a_403(app: Application) -> laravel::Result<()> {
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn admins_can_create_a_license(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
     let customer = Customer::factory().create().await?;
@@ -150,7 +154,7 @@ async fn admins_can_create_a_license(app: Application) -> laravel::Result<()> {
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn an_empty_expiry_date_creates_a_lifetime_license(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
     let customer = Customer::factory().create().await?;
@@ -170,7 +174,7 @@ async fn an_empty_expiry_date_creates_a_lifetime_license(app: Application) -> la
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn invalid_input_goes_back_with_errors_and_old_input(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
 
@@ -200,7 +204,7 @@ async fn invalid_input_goes_back_with_errors_and_old_input(app: Application) -> 
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_malformed_date_or_unknown_status_is_rejected(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
     let customer = Customer::factory().create().await?;
@@ -222,7 +226,7 @@ async fn a_malformed_date_or_unknown_status_is_rejected(app: Application) -> lar
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_cross_site_post_is_rejected(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
     let customer = Customer::factory().create().await?;
@@ -251,7 +255,7 @@ fn valid_form(customer: &Customer, product: &Product) -> [(&'static str, String)
     ]
 }
 
-#[laravel::test]
+#[laravel::test(app = support::create)]
 async fn a_license_past_its_expiry_date_is_listed_as_expired(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
     let license = License::factory().expired().create().await?;

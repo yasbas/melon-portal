@@ -128,6 +128,8 @@ name = "app"
 version = "0.1.0"
 dependencies = [
  "laravel-rust",
+ "melon-core",
+ "melon-licensing",
  "mimalloc",
  "serde",
  "serde_json",
@@ -2907,6 +2909,25 @@ checksum = "69b6441f590336821bb897fb28fc622898ccceb1d6cea3fde5ea86b090c4de98"
 dependencies = [
  "cfg-if",
  "digest 0.11.3",
+]
+
+[[package]]
+name = "melon-core"
+version = "0.1.0"
+dependencies = [
+ "laravel-rust",
+ "serde",
+]
+
+[[package]]
+name = "melon-licensing"
+version = "0.1.0"
+dependencies = [
+ "laravel-rust",
+ "melon-core",
+ "serde",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]

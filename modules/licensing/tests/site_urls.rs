@@ -1,4 +1,4 @@
-use app::models::Activation;
+use melon_licensing::models::Activation;
 
 #[test]
 fn site_urls_are_normalized() {

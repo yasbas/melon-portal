@@ -1,7 +1,7 @@
-use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-use crate::models::{License, User};
+use crate::models::User;
 
 #[model]
 pub struct Customer {
@@ -15,8 +15,6 @@ pub struct Customer {
 
     #[belongs_to]
     pub user: BelongsTo<Option<User>>,
-    #[has_many]
-    pub licenses: HasMany<License>,
 }
 
 #[factory(Customer)]

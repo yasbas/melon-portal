@@ -5,7 +5,9 @@ use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 use serde::Serialize;
 
-use crate::models::{AdminPolicy, Customer, License, LicenseStatus, Product, User};
+use melon_core::models::{AdminPolicy, Customer, Product, User};
+
+use crate::models::{License, LicenseStatus};
 
 const PER_PAGE: u64 = 25;
 
@@ -60,7 +62,7 @@ pub async fn index(user: Authenticated<User>) -> laravel::Result<Page> {
             site_limit: license.site_limit,
         });
 
-    Ok(inertia::render("admin/licenses/Index", props! { licenses }))
+    Ok(inertia::render("licensing/admin/licenses/Index", props! { licenses }))
 }
 
 pub async fn create(user: Authenticated<User>) -> laravel::Result<Page> {
@@ -88,7 +90,10 @@ pub async fn create(user: Authenticated<User>) -> laravel::Result<Page> {
         })
         .collect();
 
-    Ok(inertia::render("admin/licenses/Create", props! { customers, products }))
+    Ok(inertia::render(
+        "licensing/admin/licenses/Create",
+        props! { customers, products },
+    ))
 }
 
 pub async fn store(Valid(form): Valid<NewLicense>) -> laravel::Result<Redirect> {

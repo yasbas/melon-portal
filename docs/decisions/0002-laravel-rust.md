@@ -36,5 +36,6 @@ So for 20 Dec I'm adding harder criteria:
 - A plugin can activate and validate a license through a JSON API, with site limits enforced.
 - The test suite passes on MySQL or Postgres, not only SQLite.
 - I've read the code from steps 7.3 to 7.5 and would be willing to maintain it.
+- A module with its own tables, routes, React pages and tests can be added as a crate and switched on with one or two lines, without editing core code. (Added 2026-12-10. The portal is open source, and I want people, me included, to add modules like a feedback board, saved replies or coupons.)
 
 The go/no-go date stays Sun 20 Dec. The fallback is still PHP Laravel.

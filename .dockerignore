@@ -1,0 +1,16 @@
+# Only what the build needs goes into the Docker context.
+.git
+.github
+.agents
+.env
+.env.*
+!.env.example
+node_modules
+target
+public/build
+public/hot
+storage/app/*
+storage/logs/*
+docs
+*.log
+.DS_Store

@@ -35,7 +35,13 @@ So for 20 Dec I'm adding harder criteria:
 - An admin can create a license through a form with validation.
 - A plugin can activate and validate a license through a JSON API, with site limits enforced.
 - The test suite passes on MySQL or Postgres, not only SQLite.
-- I've read the code from steps 7.3 to 7.5 and would be willing to maintain it.
+- I understand what each part of the code does, the tests cover the cases I know from real customers, and an agent can change the code reliably. (Reworded 2026-12-10. I don't write Rust; I build through AI agents, so "I've read the code and would maintain it" was the wrong test. Steps 7.1 to 7.8 are the evidence for the last part.)
 - A module with its own tables, routes, React pages and tests can be added as a crate and switched on with one or two lines, without editing core code. (Added 2026-12-10. The portal is open source, and I want people, me included, to add modules like a feedback board, saved replies or coupons.)
 
 The go/no-go date stays Sun 20 Dec. The fallback is still PHP Laravel.
+
+## Update 2026-12-10
+
+A known cost of the Rust choice: self-hosting needs a VPS, a container host or Laravel Cloud. Typical shared hosting only runs PHP per request and can't run a server process that stays up, which is what this app is. PHP Laravel can run on many shared hosts. The hosted version I left open in 0001 would cover people who can't self-host.
+
+Running the app itself is light (see spike step 7.9 for numbers on a 1 GB Linux machine), so it doesn't need a big server. Building it does, which is why releases should ship as a ready-made image.

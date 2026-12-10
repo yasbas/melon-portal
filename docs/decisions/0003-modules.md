@@ -36,6 +36,12 @@ That's about 7 lines in core files per module. The frontend needs no change for 
 
 **Core can't point at modules.** Core models can't have relationships to module tables, because core doesn't know the module exists. Licensing adds `customer.licenses()` as a query instead, which can't be eager-loaded like a real relationship.
 
+## Update 2026-12-10
+
+**AI agents remove the Rust barrier.** I don't write Rust and still built this project with an agent. The same goes for adding a module: anyone with Claude Code or Codex can write one. What's left is the build and deploy step. Someone needs a Rust toolchain or CI to build the app, and keeping a portal up to date with copied-in modules means merging upstream changes.
+
+**Plan for official releases:** ship a ready-made image (Docker) with all official modules compiled in, and let admins switch each module on or off in a setting. Then installing a module is a click, not a build. Only third-party modules would still need a rebuild. The on/off setting is a plan; it isn't built yet (the switch today is a Cargo feature).
+
 ## What a third-party module author has to touch today
 
 - Their own crate in `modules/<name>`, using the page naming rule above.

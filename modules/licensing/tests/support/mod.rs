@@ -16,10 +16,13 @@ pub fn configure() -> ApplicationBuilder {
 
 #[allow(dead_code)]
 pub fn configure_without_database() -> ApplicationBuilder {
-    // A module has no .env of its own: use SQLite unless CI chooses a database...
+    // A module has no .env of its own: use SQLite unless CI picks MySQL or Postgres. A SQLite path from
+    // the app's settings would point inside this module's directory, so SQLite always gets its own file...
     let connection = std::env::var("DB_CONNECTION").unwrap_or_else(|_| "sqlite".into());
-    let url = std::env::var("DATABASE_URL")
-        .unwrap_or_else(|_| format!("sqlite://{}/licensing.sqlite?mode=rwc", env!("CARGO_TARGET_TMPDIR")));
+    let url = match connection.as_str() {
+        "sqlite" => format!("sqlite://{}/licensing.sqlite?mode=rwc", env!("CARGO_TARGET_TMPDIR")),
+        _ => std::env::var("DATABASE_URL").expect("DATABASE_URL is set when DB_CONNECTION is"),
+    };
 
     Application::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))

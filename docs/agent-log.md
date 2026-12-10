@@ -11,3 +11,4 @@ One row per task an AI agent worked on. Real numbers only, also when the result 
 | 2026-12-09 | 7.6 plugin license API v1 | Claude Code | 18:36–18:48 wall clock, before CI | Max plan | |
 | 2026-12-09 | 7.7 tests on MySQL and Postgres, race test | Claude Code | 19:01–19:11 wall clock, before CI | Max plan | |
 | 2026-12-10 | 7.8 licensing as a module | Claude Code | 11:06–11:26 wall clock, before CI | Max plan | |
+| 2026-12-10 | 7.9 Docker image and 1 GB measurements | Claude Code | 16:00–16:15 wall clock, before CI | Max plan | |

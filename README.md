@@ -19,7 +19,7 @@ The scope will get more precise as I build. Each bigger choice gets a short note
 
 ## Stack
 
-- [Laravel Rust](https://laravel.com/rust/docs) 0.3.0 (beta, pinned to an exact version)
+- [Laravel Rust](https://laravel.com/rust/docs) 0.4.0 (beta, pinned to an exact version)
 - Inertia + React + TypeScript + Tailwind
 - A Docker image (`Dockerfile`) that runs in well under 1 GB of memory; see the spike log for measurements.
 - Split into modules: `modules/core` (users, customers, products) and `modules/licensing`. See [`docs/decisions/0003-modules.md`](docs/decisions/0003-modules.md).

@@ -37,7 +37,7 @@ tracing = "0.1"
 members = [".", "modules/*"]
 
 [workspace.dependencies]
-laravel-rust = { version = "=0.3.0", default-features = false }
+laravel-rust = { version = "=0.4.0", default-features = false }
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]

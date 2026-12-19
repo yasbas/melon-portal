@@ -1,7 +1,19 @@
 use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
+use laravel::prelude::*;
 use laravel::time::Timestamp;
+use serde::{Deserialize, Serialize};
 
 use crate::models::License;
+
+/// Whether a site may receive updates. A site past the license's limit waits as pending until
+/// support approves it; support may also reject a site.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Enum)]
+#[serde(rename_all = "snake_case")]
+pub enum SiteStatus {
+    Approved,
+    Pending,
+    Rejected,
+}
 
 #[model]
 pub struct Activation {
@@ -10,6 +22,12 @@ pub struct Activation {
     pub site_url: String,
     pub activated_at: Timestamp,
     pub last_checked_at: Option<Timestamp>,
+    #[default]
+    pub status: SiteStatus,
+    #[default]
+    pub total_requests: i64,
+    /// "live" or "staging" when support has decided the site's kind by hand.
+    pub kind_override: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
@@ -47,5 +65,13 @@ impl ActivationFactory {
             site_url: fake.unique().slug() + ".example.com",
             activated_at: laravel::now().timestamp(),
         })
+    }
+
+    pub fn pending(self) -> Self {
+        self.state(|activation, _| activation.status(SiteStatus::Pending))
+    }
+
+    pub fn rejected(self) -> Self {
+        self.state(|activation, _| activation.status(SiteStatus::Rejected))
     }
 }

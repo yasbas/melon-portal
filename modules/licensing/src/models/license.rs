@@ -1,7 +1,8 @@
+use laravel::db::{self, col};
 use laravel::model::{BelongsTo, Draft, Faker, HasMany, Hooks, IntoCreate, create, factory, model};
 use laravel::prelude::*;
 use laravel::str;
-use laravel::time::{Timestamp, ToSpan};
+use laravel::time::{Timestamp, ToSpan, tz::TimeZone};
 use serde::{Deserialize, Serialize};
 
 use melon_core::models::{Customer, Product};
@@ -12,6 +13,10 @@ const KEY_PREFIX: &str = "MELON";
 const KEY_GROUPS: usize = 4;
 const KEY_GROUP_LENGTH: usize = 5;
 const KEY_ATTEMPTS: usize = 5;
+
+/// Old WCABE licenses sold outside CodeCanyon. Like CodeCanyon licenses, they keep getting updates
+/// after support ends.
+const LEGACY_CUSTOM_PREFIX: &str = "wcabe-pc-";
 
 // No 0/O or 1/I/L, so keys survive being read out loud or retyped...
 const KEY_ALPHABET: &str = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -60,6 +65,69 @@ impl License {
 
     pub fn is_valid(&self) -> bool {
         self.effective_status() == LicenseStatus::Active
+    }
+
+    /// Finds a license by its key as a plugin sends it. CodeCanyon and old custom codes are stored
+    /// in lower case and the portal's own keys in upper case, so both spellings are tried.
+    pub async fn find_by_key(key: &str) -> laravel::Result<Option<License>> {
+        let spellings = [key.to_owned(), key.to_lowercase(), key.to_uppercase()];
+
+        License::query().filter(License::key.is_in(spellings)).first().await
+    }
+
+    /// A CodeCanyon purchase code: `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx` of word characters.
+    pub fn is_envato_code(code: &str) -> bool {
+        let groups: Vec<&str> = code.split('-').collect();
+
+        groups.len() == 5
+            && groups.iter().zip([8, 4, 4, 4, 12]).all(|(group, length)| {
+                group.len() == length && group.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+            })
+    }
+
+    /// Licenses sold on wpmelon.com get plugin updates only while their support is active.
+    /// CodeCanyon licenses and old `wcabe-pc-` licenses keep getting them after support ends.
+    pub fn requires_active_support_for_updates(&self) -> bool {
+        !Self::is_envato_code(&self.key) && !self.key.starts_with(LEGACY_CUSTOM_PREFIX)
+    }
+
+    /// Support ends with its last calendar day in UTC: the expiry day itself still counts.
+    pub fn support_expired(&self) -> bool {
+        self.status == LicenseStatus::Expired
+            || self
+                .expires_at
+                .is_some_and(|expires_at| TimeZone::UTC.to_datetime(expires_at).date() < laravel::time::today())
+    }
+
+    /// The one rule the update check and the download share: a wpmelon.com license whose support
+    /// has expired gets no download URL, and a URL issued before it expired stops working.
+    pub fn withholds_updates_for_expiry(&self) -> bool {
+        self.requires_active_support_for_updates() && self.support_expired()
+    }
+
+    /// Whether the license may update a plugin: its own product, or an add-on bought for it.
+    pub async fn includes_product(&self, product_id: u64) -> laravel::Result<bool> {
+        if self.product_id == product_id {
+            return Ok(true);
+        }
+
+        db::table("license_products")
+            .filter(col("license_id").eq(self.id) & col("product_id").eq(product_id))
+            .exists()
+            .await
+    }
+
+    pub async fn add_product(&self, product_id: u64) -> laravel::Result<()> {
+        db::table("license_products")
+            .insert_or_ignore([db::values! {
+                license_id: self.id,
+                product_id: product_id,
+                created_at: laravel::now().timestamp(),
+                updated_at: laravel::now().timestamp(),
+            }])
+            .await?;
+
+        Ok(())
     }
 
     pub fn generate_key() -> String {

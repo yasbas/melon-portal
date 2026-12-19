@@ -7,6 +7,8 @@ pub struct Product {
     pub name: String,
     pub slug: String,
     pub current_version: String,
+    #[default]
+    pub active: bool,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
@@ -21,5 +23,9 @@ impl ProductFactory {
             slug: fake.unique().slug(),
             current_version: "1.0.0",
         })
+    }
+
+    pub fn inactive(self) -> Self {
+        self.state(|product, _| product.active(false))
     }
 }

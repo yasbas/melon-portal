@@ -13,3 +13,4 @@ One row per task an AI agent worked on. Real numbers only, also when the result 
 | 2026-12-10 | 7.8 licensing as a module | Claude Code | 11:06–11:26 wall clock, before CI | Max plan | |
 | 2026-12-10 | 7.9 Docker image and 1 GB measurements | Claude Code | 16:00–16:15 wall clock, before CI | Max plan | |
 | 2026-12-18 | 12 upgrade to laravel-rust 0.4.0 | Claude Code | 20:24-20:45 wall clock incl. before/after measurements; the upgrade itself ~3 min | Max plan | Nothing |
+| 2026-12-19 | 15 old plugin update endpoints (v1 getupdate, legacy getupdate, downloadupdate) | Claude Code (Opus 5.5) | 11:12–11:32 wall clock, before CI | Max plan | |

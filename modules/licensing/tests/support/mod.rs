@@ -6,6 +6,15 @@ use laravel::view::Html;
 use laravel::{inertia, model};
 use melon_core::models::User;
 
+#[allow(dead_code)]
+pub mod updates;
+
+/// A key for tests only, so download URLs can be signed.
+pub const APP_KEY: &str = "base64:0Jam4IlAukXFQcVR7N/1MYBCiFgAFPyjqlnsFY9aGjU=";
+
+/// The old License Manager's address, which installed plugins have baked in.
+pub const APP_URL: &str = "https://wpmelon-updates.com/be";
+
 pub fn create() -> Application {
     configure().create()
 }
@@ -42,6 +51,8 @@ pub fn configure_without_database() -> ApplicationBuilder {
             ("DB_CONNECTION", connection.as_str()),
             ("DATABASE_URL", url.as_str()),
             ("APP_ENV", "testing"),
+            ("APP_KEY", APP_KEY),
+            ("APP_URL", APP_URL),
             ("APP_DEBUG", "true"),
             ("BCRYPT_ROUNDS", "4"),
             ("CACHE_STORE", "memory"),

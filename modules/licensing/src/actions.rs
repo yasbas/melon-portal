@@ -6,7 +6,7 @@ use laravel::model::{create, update};
 use laravel::time::Timestamp;
 use serde::Serialize;
 
-use crate::models::{Activation, License, LicenseStatus};
+use crate::models::{Activation, License, LicenseStatus, SiteStatus};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Refusal {
@@ -74,10 +74,7 @@ pub async fn activate(key: &str, product_slug: &str, site_url: &str) -> laravel:
             return Ok(true);
         }
 
-        let used = Activation::query()
-            .filter(Activation::license_id.eq(license_id))
-            .count()
-            .await?;
+        let used = approved_activations(license_id).count().await?;
 
         if used >= site_limit as u64 {
             return Ok(false);
@@ -167,9 +164,14 @@ async fn find_activation(license_id: u64, site_url: &str) -> laravel::Result<Opt
         .await
 }
 
+// Sites waiting for approval (from the old update API) don't take a slot...
+fn approved_activations(license_id: u64) -> laravel::db::Builder<Activation> {
+    Activation::query().filter(Activation::license_id.eq(license_id) & Activation::status.eq(SiteStatus::Approved))
+}
+
 // A write to the license row makes concurrent activations of the same license wait for each other:
 // it takes the row lock on PostgreSQL and MySQL, and SQLite's single write lock...
-async fn lock_license(license_id: u64) -> laravel::Result<()> {
+pub(crate) async fn lock_license(license_id: u64) -> laravel::Result<()> {
     db::query!("UPDATE licenses SET id = id WHERE id = {license_id}")
         .update()
         .await?;
@@ -178,10 +180,7 @@ async fn lock_license(license_id: u64) -> laravel::Result<()> {
 }
 
 async fn state(license: &License, activated: bool) -> laravel::Result<LicenseState> {
-    let activations_used = Activation::query()
-        .filter(Activation::license_id.eq(license.id))
-        .count()
-        .await?;
+    let activations_used = approved_activations(license.id).count().await?;
 
     Ok(LicenseState {
         valid: license.is_valid(),
